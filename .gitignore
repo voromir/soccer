@@ -27,5 +27,8 @@ bin/
 .idea/
 *.iml
 
+*.csv
+*.class
+
 ### Mac OS ###
 .DS_Store

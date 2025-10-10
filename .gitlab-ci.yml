@@ -22,5 +22,4 @@ run:
   stage: run
   image: openjdk:21
   script:
-    - echo "Running application..."
-    - java -cp $BUILD_DIR Main
+    - echo "7" | java -cp $BUILD_DIR Main
