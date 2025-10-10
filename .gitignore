@@ -27,7 +27,8 @@ bin/
 .idea/
 *.iml
 
-*.csv
+players.csv
+teams.csv
 *.class
 
 ### Mac OS ###
