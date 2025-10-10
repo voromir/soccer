@@ -2,14 +2,26 @@ stages:
   - build
   - run
 
+variables:
+  SRC_DIR: "src"
+  BUILD_DIR: "out"
+
 build:
   stage: build
   image: openjdk:21
   script:
-    - javac src/*.java
+    - mkdir -p $BUILD_DIR
+    - echo "Compiling Java source files..."
+    - javac -d $BUILD_DIR $SRC_DIR/*.java
+    - echo "Compilation done. Files in $BUILD_DIR:"
+    - find $BUILD_DIR -name "*.class"
+  artifacts:
+    paths:
+      - $BUILD_DIR
 
 run:
   stage: run
   image: openjdk:21
   script:
-    - java -cp src Main
+    - echo "Running application..."
+    - java -cp $BUILD_DIR Main
