@@ -1,0 +1,15 @@
+stages:
+  - build
+  - run
+
+build:
+  stage: build
+  image: openjdk:21
+  script:
+    - javac src/*.java
+
+run:
+  stage: run
+  image: openjdk:21
+  script:
+    - java -cp src Main
