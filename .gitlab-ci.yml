@@ -14,7 +14,6 @@ build:
     - echo "Compiling Java source files..."
     - javac -d $BUILD_DIR $SRC_DIR/*.java
     - echo "Compilation done. Files in $BUILD_DIR:"
-    - find $BUILD_DIR -name "*.class"
   artifacts:
     paths:
       - $BUILD_DIR
