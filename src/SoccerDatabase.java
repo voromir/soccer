@@ -2,8 +2,8 @@ import java.io.*;
 import java.util.*;
 
 public class SoccerDatabase {
-    private static final String TEAMS_FILE = "teams.csv";
-    private static final String PLAYERS_FILE = "players.csv";
+    private static final String TEAMS_FILE = "data/teams.csv";
+    private static final String PLAYERS_FILE = "data/players.csv";
 
     public static List<Team> loadTeams() {
         List<Team> teams = new ArrayList<>();

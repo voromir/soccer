@@ -46,7 +46,7 @@ public class Main {
                 Team t = teams.get(i);
                 System.out.println((i + 1) + ". Team Name: " + t.getTeamName());
                 System.out.println("   Coach Name: " + t.getCoachName());
-                System.out.println("   -------------------------");
+                System.out.println("--------------------------------");
             }
         }
     }
