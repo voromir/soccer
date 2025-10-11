@@ -129,6 +129,44 @@ public class Main {
         System.out.println("Team " + team.getTeamName() + " selected for action.");
     }
 
+    static void deletePlayer(Scanner input, List<Player> players) {
+        System.out.println("\n=== Delete Player ===");
+        if (players.isEmpty()) {
+            System.out.println("No players available to delete.");
+            return;
+        }
+        System.out.print("Enter player name to delete: ");
+        input.nextLine();
+        String playerName = input.nextLine();
+        Player player = SoccerDatabase.findPlayerByName(playerName);
+        if (player == null) {
+            System.out.println("Player not found.");
+            return;
+        }
+        players.remove(player);
+        SoccerDatabase.savePlayers(players);
+        System.out.println("Player " + player.getName() + " deleted.");
+    }
+
+    static void deleteTeam(Scanner input, List<Team> teams) {
+        System.out.println("\n=== Delete Team ===");
+        if (teams.isEmpty()) {
+            System.out.println("No teams available to delete.");
+            return;
+        }
+        System.out.print("Enter team name to delete: ");
+        input.nextLine();
+        String teamName = input.nextLine();
+        Team team = SoccerDatabase.findTeamByName(teamName);
+        if (team == null) {
+            System.out.println("Team not found.");
+            return;
+        }
+        teams.remove(team);
+        SoccerDatabase.saveTeams(teams);
+        System.out.println("Team " + team.getTeamName() + " deleted.");
+    }
+
 
 
     public static void main(String[] args) {
@@ -161,9 +199,11 @@ public class Main {
             System.out.println("2. View Team Info");
             System.out.println("3. Create Player");
             System.out.println("4. Create Team");
-            System.out.println("5. Player Action");
-            System.out.println("6. Team Action");
-            System.out.println("7. Exit");
+            System.out.println("5. Delete Player");
+            System.out.println("6. Delete Team");
+            System.out.println("7. Player Action");
+            System.out.println("8. Team Action");
+            System.out.println("9. Exit");
 
             System.out.print("Select an option: ");
             int option = input.nextInt();
@@ -181,12 +221,18 @@ public class Main {
                     createTeam(input, teams);
                     break;
                 case 5:
-                    playerAction(input, players);
+                    deletePlayer(input, players);
                     break;
                 case 6:
-                    teamAction(input, teams);
+                    deleteTeam(input, teams);
                     break;
                 case 7:
+                    playerAction(input, players);
+                    break;
+                case 8:
+                    teamAction(input, teams);
+                    break;
+                case 9:
                     System.out.println("Exiting the program. Goodbye!");
                     running = false;
                     break;
