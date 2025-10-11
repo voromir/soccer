@@ -95,6 +95,40 @@ public class Main {
         System.out.println("\nReturning to main menu...");
     }
 
+    static void playerAction(Scanner input, List<Player> players) {
+        System.out.println("\n=== Player Action ===");
+        if (players.isEmpty()) {
+            System.out.println("No players available. Create some players first!");
+            return;
+        }
+        System.out.print("Enter player name for action: ");
+        input.nextLine();
+        String playerName = input.nextLine();
+        Player player = SoccerDatabase.findPlayerByName(playerName);
+        if (player == null) {
+            System.out.println("Player not found.");
+            return;
+        }
+        System.out.println("Player " + player.getName() + " selected for action.");
+    }
+
+    static void teamAction(Scanner input, List<Team> teams) {
+        System.out.println("\n=== Team Action ===");
+        if (teams.isEmpty()) {
+            System.out.println("No teams available. Create some teams first!");
+            return;
+        }
+        System.out.print("Enter team name for action: ");
+        input.nextLine();
+        String teamName = input.nextLine();
+        Team team = SoccerDatabase.findTeamByName(teamName);
+        if (team == null) {
+            System.out.println("Team not found.");
+            return;
+        }
+        System.out.println("Team " + team.getTeamName() + " selected for action.");
+    }
+
 
 
     public static void main(String[] args) {
@@ -147,10 +181,10 @@ public class Main {
                     createTeam(input, teams);
                     break;
                 case 5:
-                    System.out.println("Player Action has been selected:");
+                    playerAction(input, players);
                     break;
                 case 6:
-                    System.out.println("Team Action has been selected:");
+                    teamAction(input, teams);
                     break;
                 case 7:
                     System.out.println("Exiting the program. Goodbye!");
