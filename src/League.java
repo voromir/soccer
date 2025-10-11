@@ -25,7 +25,7 @@ public class League {
             for (int i = 0; i < players.size(); i++) {
                 Player p = players.get(i);
                 System.out.println((i + 1) + ". Name: " + p.getName());
-                System.out.println("   Age: " + p.getAge());
+                System.out.println("   Dorsal: " + p.getDorsal());
                 System.out.println("   Position: " + p.getPosition());
                 System.out.println("-----------------------------");
             }
@@ -55,19 +55,19 @@ public class League {
         System.out.print("Insert player name: ");
         input.nextLine();
         String playerName = input.nextLine();
-        System.out.print("Insert player age: ");
-        int playerAge = input.nextInt();
+        System.out.print("Insert player dorsal: ");
+        int playerDorsal = input.nextInt();
         System.out.print("Insert player position: ");
         input.nextLine();
         String playerPosition = input.nextLine();
 
-        Player newPlayer = new Player(playerName, playerAge, playerPosition);
+        Player newPlayer = new Player(playerName, playerDorsal, playerPosition);
         SoccerDatabase.addPlayer(newPlayer);
         List<Player> players = SoccerDatabase.loadPlayers();
 
         System.out.println("\nNew player created and saved:");
         System.out.println("Name: " + newPlayer.getName());
-        System.out.println("Age: " + newPlayer.getAge());
+        System.out.println("Dorsal: " + newPlayer.getDorsal());
         System.out.println("Position: " + newPlayer.getPosition());
         System.out.println("Total players: " + players.size());
         safeSleep();

@@ -1,20 +1,20 @@
 public class Player {
 
     private final String name;
-    private final int age;
+    private final int dorsal;
     private final String position;
 
-    public Player(String name, int age, String position) {
+    public Player(String name, int dorsal, String position) {
         this.name = name;
-        this.age = age;
+        this.dorsal = dorsal;
         this.position = position;
     }
 
     public String getName() {
         return name;
     }
-    public int getAge() {
-        return age;
+    public int getDorsal() {
+        return dorsal;
     }
 
     public String getPosition() {

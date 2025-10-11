@@ -65,7 +65,7 @@ public class SoccerDatabase {
     public static void savePlayers(List<Player> players) {
         try (PrintWriter writer = new PrintWriter(new FileWriter(PLAYERS_FILE))) {
             for (Player player : players) {
-                writer.println(player.getName() + "," + player.getAge() + "," + player.getPosition());
+                writer.println(player.getName() + "," + player.getDorsal() + "," + player.getPosition());
             }
         } catch (IOException e) {
             System.out.println("Error saving players file: " + e.getMessage());
