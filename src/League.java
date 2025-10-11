@@ -24,9 +24,9 @@ public class League {
         } else {
             for (int i = 0; i < players.size(); i++) {
                 Player p = players.get(i);
-                System.out.println((i + 1) + ". Name: " + p.getName());
-                System.out.println("   Dorsal: " + p.getDorsal());
-                System.out.println("   Position: " + p.getPosition());
+                System.out.println((i + 1) + ". Name: " + p.name());
+                System.out.println("   Dorsal: " + p.dorsal());
+                System.out.println("   Position: " + p.position());
                 System.out.println("-----------------------------");
             }
         }
@@ -43,8 +43,8 @@ public class League {
         } else {
             for (int i = 0; i < teams.size(); i++) {
                 Team t = teams.get(i);
-                System.out.println((i + 1) + ". Team Name: " + t.getTeamName());
-                System.out.println("   Coach Name: " + t.getCoachName());
+                System.out.println((i + 1) + ". Team Name: " + t.teamName());
+                System.out.println("   Coach Name: " + t.coachName());
                 System.out.println("--------------------------------");
             }
         }
@@ -57,6 +57,12 @@ public class League {
         String playerName = input.nextLine();
         System.out.print("Insert player dorsal: ");
         int playerDorsal = input.nextInt();
+        if (playerDorsal < 0 || playerDorsal > 100) {
+            System.out.println("Error: Dorsal must be between 0 and 100.");
+            safeSleep();
+            System.out.println("\nReturning to main menu...");
+            return;
+        }
         System.out.print("Insert player position: ");
         input.nextLine();
         String playerPosition = input.nextLine();
@@ -66,9 +72,9 @@ public class League {
         List<Player> players = SoccerDatabase.loadPlayers();
 
         System.out.println("\nNew player created and saved:");
-        System.out.println("Name: " + newPlayer.getName());
-        System.out.println("Dorsal: " + newPlayer.getDorsal());
-        System.out.println("Position: " + newPlayer.getPosition());
+        System.out.println("Name: " + newPlayer.name());
+        System.out.println("Dorsal: " + newPlayer.dorsal());
+        System.out.println("Position: " + newPlayer.position());
         System.out.println("Total players: " + players.size());
         safeSleep();
         System.out.println("\nReturning to main menu...");
@@ -87,47 +93,65 @@ public class League {
         List<Team> teams = SoccerDatabase.loadTeams();
 
         System.out.println("\nNew team created and saved:");
-        System.out.println("Team Name: " + newTeam.getTeamName());
-        System.out.println("Coach Name: " + newTeam.getCoachName());
+        System.out.println("Team Name: " + newTeam.teamName());
+        System.out.println("Coach Name: " + newTeam.coachName());
         System.out.println("Total teams: " + teams.size());
         safeSleep();
         System.out.println("\nReturning to main menu...");
     }
 
-    static void playerAction(Scanner input) {
-        System.out.println("\n=== Player Action ===");
-        List<Player> players = SoccerDatabase.loadPlayers();
-        if (players.isEmpty()) {
-            System.out.println("No players available. Create some players first!");
+   static void playMatch(Scanner input) {
+        System.out.println("\n=== Play a Match ===");
+        List<Team> teams = SoccerDatabase.loadTeams();
+        if (teams.size() < 2) {
+            System.out.println("Not enough teams to play a match. Please create more teams.");
             return;
         }
-        System.out.print("Enter player name for action: ");
+        System.out.print("Enter home team name: ");
         input.nextLine();
-        String playerName = input.nextLine();
-        Player player = SoccerDatabase.findPlayerByName(playerName);
-        if (player == null) {
-            System.out.println("Player not found.");
+        String homeTeamName = input.nextLine();
+        Team homeTeam = SoccerDatabase.findTeamByName(homeTeamName);
+        if (homeTeam == null) {
+            System.out.println("Home team not found.");
             return;
         }
-        System.out.println("Player " + player.getName() + " selected for action.");
+        System.out.print("Enter away team name: ");
+        String awayTeamName = input.nextLine();
+        Team awayTeam = SoccerDatabase.findTeamByName(awayTeamName);
+        if (awayTeam == null) {
+            System.out.println("Away team not found.");
+            return;
+        }
+        if (homeTeam.teamName().equalsIgnoreCase(awayTeam.teamName())) {
+            System.out.println("A team cannot play against itself. Please choose different teams.");
+            return;
+        }
+
+        int homeGoals = (int) (Math.random() * 5);
+        int awayGoals = (int) (Math.random() * 5);
+
+        SoccerDatabase.addMatchResult(homeTeam.teamName(), awayTeam.teamName(), homeGoals, awayGoals, "2024-01-01");
+
+        System.out.println("\nMatch Result:");
+        System.out.println(homeTeam.teamName() + " " + homeGoals + " - " + awayGoals + " " + awayTeam.teamName());
     }
 
-    static void teamAction(Scanner input) {
-        System.out.println("\n=== Team Action ===");
-        List<Team> teams = SoccerDatabase.loadTeams();
-        if (teams.isEmpty()) {
-            System.out.println("No teams available. Create some teams first!");
-            return;
+    static void leagueResults(Scanner input) {
+        System.out.println("\n=== League Results ===");
+        List<Match> matches = SoccerDatabase.loadMatches();
+        if (matches.isEmpty()) {
+            System.out.println("No matches played yet.");
+        } else {
+            System.out.printf("%-18s %2s - %-2s %-18s %-12s\n", "Home Team", "H", "A", "Away Team", "Date");
+            System.out.println("---------------------------------------------------------------");
+            for (Match match : matches) {
+                System.out.printf("%-18s %2d - %-2d %-18s %-12s\n",
+                    match.homeTeam(), match.homeScore(), match.awayScore(), match.awayTeam(), match.date());
+            }
+            System.out.println("---------------------------------------------------------------");
+            System.out.println("Total matches played: " + matches.size());
+            System.out.println("The league champion is " + "\uD83C\uDFC6" + matches.get(0).homeTeam() + " \uD83C\uDFC6");
         }
-        System.out.print("Enter team name for action: ");
-        input.nextLine();
-        String teamName = input.nextLine();
-        Team team = SoccerDatabase.findTeamByName(teamName);
-        if (team == null) {
-            System.out.println("Team not found.");
-            return;
-        }
-        System.out.println("Team " + team.getTeamName() + " selected for action.");
     }
 
     static void deletePlayer(Scanner input) {
@@ -145,9 +169,9 @@ public class League {
             System.out.println("Player not found.");
             return;
         }
-        players.removeIf(p -> p.getName().equalsIgnoreCase(playerName));
+        players.removeIf(p -> p.name().equalsIgnoreCase(playerName));
         SoccerDatabase.savePlayers(players);
-        System.out.println("Player " + player.getName() + " deleted.");
+        System.out.println("Player " + player.name() + " deleted.");
     }
 
     static void deleteTeam(Scanner input) {
@@ -165,9 +189,9 @@ public class League {
             System.out.println("Team not found.");
             return;
         }
-        teams.removeIf(t -> t.getTeamName().equalsIgnoreCase(teamName));
+        teams.removeIf(t -> t.teamName().equalsIgnoreCase(teamName));
         SoccerDatabase.saveTeams(teams);
-        System.out.println("Team " + team.getTeamName() + " deleted.");
+        System.out.println("Team " + team.teamName() + " deleted.");
     }
 
 }

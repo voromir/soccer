@@ -4,6 +4,7 @@ import java.util.*;
 public class SoccerDatabase {
     private static final String TEAMS_FILE = "data/teams.csv";
     private static final String PLAYERS_FILE = "data/players.csv";
+    private static final String LEAGUE_FILE = "data/league.csv";
 
     public static List<Team> loadTeams() {
         List<Team> teams = new ArrayList<>();
@@ -31,7 +32,7 @@ public class SoccerDatabase {
     public static void saveTeams(List<Team> teams) {
         try (PrintWriter writer = new PrintWriter(new FileWriter(TEAMS_FILE))) {
             for (Team team : teams) {
-                writer.println(team.getTeamName() + "," + team.getCoachName());
+                writer.println(team.teamName() + "," + team.coachName());
             }
         } catch (IOException e) {
             System.out.println("Error saving teams file: " + e.getMessage());
@@ -65,7 +66,7 @@ public class SoccerDatabase {
     public static void savePlayers(List<Player> players) {
         try (PrintWriter writer = new PrintWriter(new FileWriter(PLAYERS_FILE))) {
             for (Player player : players) {
-                writer.println(player.getName() + "," + player.getDorsal() + "," + player.getPosition());
+                writer.println(player.name() + "," + player.dorsal() + "," + player.position());
             }
         } catch (IOException e) {
             System.out.println("Error saving players file: " + e.getMessage());
@@ -90,7 +91,7 @@ public class SoccerDatabase {
     public static Team findTeamByName(String teamName) {
         List<Team> teams = loadTeams();
         for (Team team : teams) {
-            if (team.getTeamName().equalsIgnoreCase(teamName)) {
+            if (team.teamName().equalsIgnoreCase(teamName)) {
                 return team;
             }
         }
@@ -101,11 +102,42 @@ public class SoccerDatabase {
     public static Player findPlayerByName(String playerName) {
         List<Player> players = loadPlayers();
         for (Player player : players) {
-            if (player.getName().equalsIgnoreCase(playerName)) {
+            if (player.name().equalsIgnoreCase(playerName)) {
                 return player;
             }
         }
         return null;
+    }
+
+    public static void addMatchResult(String homeTeam, String awayTeam, int homeGoals, int awayGoals, String date) {
+        try (PrintWriter writer = new PrintWriter(new FileWriter(LEAGUE_FILE, true))) {
+            writer.println(homeTeam + "," + awayTeam + "," + homeGoals + "," + awayGoals + "," + date);
+        } catch (IOException e) {
+            System.out.println("Error saving match result: " + e.getMessage());
+        }
+    }
+
+    public static List<Match> loadMatches() {
+        List<Match> matches = new ArrayList<>();
+        try (BufferedReader br = new BufferedReader(new FileReader(LEAGUE_FILE))) {
+            String line;
+            while ((line = br.readLine()) != null) {
+                String[] parts = line.split(",");
+                if (parts.length >= 5) {
+                    String homeTeam = parts[0].trim();
+                    String awayTeam = parts[1].trim();
+                    int homeGoals = Integer.parseInt(parts[2].trim());
+                    int awayGoals = Integer.parseInt(parts[3].trim());
+                    String date = parts[4].trim();
+                    matches.add(new Match(homeTeam, awayTeam, homeGoals, awayGoals, date));
+                }
+            }
+        } catch (IOException e) {
+            System.out.println("Error reading league file: " + e.getMessage());
+        } catch (NumberFormatException e) {
+            System.out.println("Error parsing match goals: " + e.getMessage());
+        }
+        return matches;
     }
 
     private static void createTeamsFile() {
@@ -125,4 +157,3 @@ public class SoccerDatabase {
         }
     }
 }
-
