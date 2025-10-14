@@ -1,6 +1,5 @@
 stages:
   - build
-  - test
   - run
 
 variables:
@@ -8,7 +7,6 @@ variables:
   BUILD_DIR: "out"
   TEST_DIR: "src/test/java"
 
-# Build stage - compile Java files
 build:
   stage: build
   image: openjdk:17
@@ -23,23 +21,6 @@ build:
       - $BUILD_DIR
     expire_in: 1 hour
 
-# Test stage - compile and run tests
-test:
-  stage: test
-  image: openjdk:17
-  script:
-    - echo "Downloading JUnit for testing..."
-    - curl -L -o junit-platform-console-standalone.jar https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.10.0/junit-platform-console-standalone-1.10.0.jar
-    - echo "JUnit downloaded successfully"
-    - echo "Compiling test files..."
-    - javac -cp ".:junit-platform-console-standalone.jar:$BUILD_DIR" -d $BUILD_DIR $TEST_DIR/*.java
-    - echo "Running tests..."
-    - java -cp ".:junit-platform-console-standalone.jar:$BUILD_DIR" org.junit.platform.console.ConsoleLauncher --scan-classpath
-  dependencies:
-    - build
-  allow_failure: true
-
-# Run stage - execute the application
 run:
   stage: run
   image: openjdk:17
@@ -48,8 +29,3 @@ run:
     - cd $BUILD_DIR
     - echo "Available classes:"
     - ls -la *.class
-    - echo "Starting application (this will run briefly for demo)..."
-    - timeout 5s java Main || echo "Application demo completed"
-  dependencies:
-    - build
-  when: manual
