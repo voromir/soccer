@@ -29,7 +29,8 @@ test:
   image: openjdk:17
   script:
     - echo "Downloading JUnit for testing..."
-    - wget -O junit-platform-console-standalone.jar https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.10.0/junit-platform-console-standalone-1.10.0.jar
+    - curl -L -o junit-platform-console-standalone.jar https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.10.0/junit-platform-console-standalone-1.10.0.jar
+    - echo "JUnit downloaded successfully"
     - echo "Compiling test files..."
     - javac -cp ".:junit-platform-console-standalone.jar:$BUILD_DIR" -d $BUILD_DIR $TEST_DIR/*.java
     - echo "Running tests..."
