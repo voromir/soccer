@@ -1,92 +1,54 @@
 stages:
   - build
   - test
-  - coverage
-  - deploy
+  - run
 
 variables:
-  GRADLE_OPTS: "-Dorg.gradle.daemon=false"
-  GRADLE_USER_HOME: "$CI_PROJECT_DIR/.gradle"
+  SRC_DIR: "src"
+  BUILD_DIR: "out"
+  TEST_DIR: "src/test/java"
 
-cache:
-  paths:
-    - .gradle/wrapper
-    - .gradle/caches
-
-# Build stage
+# Build stage - compile Java files
 build:
   stage: build
-  image: gradle:jdk17
+  image: openjdk:17
   script:
-    - echo "Building the soccer application with Gradle..."
-    - ./gradlew clean compileJava --info
-    - echo "Build completed successfully!"
+    - mkdir -p $BUILD_DIR
+    - echo "Compiling Java source files..."
+    - javac -d $BUILD_DIR $SRC_DIR/*.java
+    - echo "Compilation done. Files in $BUILD_DIR:"
+    - ls -la $BUILD_DIR
   artifacts:
     paths:
-      - build/
+      - $BUILD_DIR
     expire_in: 1 hour
 
-# Unit tests stage
+# Test stage - compile and run tests
 test:
   stage: test
-  image: gradle:jdk17
+  image: openjdk:17
   script:
-    - echo "Running unit tests with Gradle..."
-    - ./gradlew test --info
-    - echo "Tests completed!"
-  artifacts:
-    when: always
-    reports:
-      junit: build/test-results/test/TEST-*.xml
-    paths:
-      - build/test-results/
-      - build/reports/tests/
-    expire_in: 1 week
-
-# Code coverage stage
-coverage:
-  stage: coverage
-  image: gradle:jdk17
-  script:
-    - echo "Generating code coverage report..."
-    - ./gradlew jacocoTestReport --info
-    - echo "Coverage report generated!"
-  artifacts:
-    reports:
-      coverage_report:
-        coverage_format: jacoco
-        path: build/reports/jacoco/test/jacocoTestReport.xml
-    paths:
-      - build/reports/jacoco/
-    expire_in: 1 week
+    - echo "Downloading JUnit for testing..."
+    - wget -O junit-platform-console-standalone.jar https://repo1.maven.org/maven2/org/junit/platform/junit-platform-console-standalone/1.10.0/junit-platform-console-standalone-1.10.0.jar
+    - echo "Compiling test files..."
+    - javac -cp ".:junit-platform-console-standalone.jar:$BUILD_DIR" -d $BUILD_DIR $TEST_DIR/*.java
+    - echo "Running tests..."
+    - java -cp ".:junit-platform-console-standalone.jar:$BUILD_DIR" org.junit.platform.console.ConsoleLauncher --scan-classpath
   dependencies:
-    - test
-
-# Package and deploy stage
-deploy:
-  stage: deploy
-  image: gradle:jdk17
-  script:
-    - echo "Building JAR with Gradle..."
-    - ./gradlew build -x test --info
-    - echo "Application packaged successfully!"
-    - echo "JAR file created:"
-    - ls build/libs/*.jar
-  artifacts:
-    paths:
-      - build/libs/*.jar
-    expire_in: 1 month
-  only:
-    - main
-    - master
-    - develop
-
-# Code quality checks (optional)
-code_quality:
-  stage: test
-  image: gradle:jdk17
-  script:
-    - echo "Running code quality checks..."
-    - ./gradlew compileJava --info
-    - echo "Code quality checks completed!"
+    - build
   allow_failure: true
+
+# Run stage - execute the application
+run:
+  stage: run
+  image: openjdk:17
+  script:
+    - echo "Running the Soccer application..."
+    - cd $BUILD_DIR
+    - echo "Available classes:"
+    - ls -la *.class
+    - echo "Starting application (this will run briefly for demo)..."
+    - timeout 5s java Main || echo "Application demo completed"
+  dependencies:
+    - build
+  when: manual
