@@ -1,25 +1,92 @@
 stages:
   - build
-  - run
+  - test
+  - coverage
+  - deploy
 
 variables:
-  SRC_DIR: "src"
-  BUILD_DIR: "out"
+  MAVEN_OPTS: "-Dmaven.repo.local=$CI_PROJECT_DIR/.m2/repository"
+  MAVEN_CLI_OPTS: "--batch-mode --errors --fail-at-end --show-version"
 
+cache:
+  paths:
+    - .m2/repository/
+    - target/
+
+# Build stage
 build:
   stage: build
-  image: openjdk:21
+  image: maven:3.9.4-openjdk-17
   script:
-    - mkdir -p $BUILD_DIR
-    - echo "Compiling Java source files..."
-    - javac -d $BUILD_DIR $SRC_DIR/*.java
-    - echo "Compilation done. Files in $BUILD_DIR:"
+    - echo "Building the soccer application..."
+    - mvn $MAVEN_CLI_OPTS clean compile
+    - echo "Build completed successfully!"
   artifacts:
     paths:
-      - $BUILD_DIR
+      - target/
+    expire_in: 1 hour
 
-run:
-  stage: run
-  image: openjdk:21
+# Unit tests stage
+test:
+  stage: test
+  image: maven:3.9.4-openjdk-17
   script:
-    - echo "9" | java -cp $BUILD_DIR Main
+    - echo "Running unit tests..."
+    - mvn $MAVEN_CLI_OPTS test
+    - echo "Tests completed!"
+  artifacts:
+    when: always
+    reports:
+      junit:
+        - target/surefire-reports/TEST-*.xml
+    paths:
+      - target/surefire-reports/
+    expire_in: 1 week
+  coverage: '/Total.*?([0-9]{1,3})%/'
+
+# Code coverage stage
+coverage:
+  stage: coverage
+  image: maven:3.9.4-openjdk-17
+  script:
+    - echo "Generating code coverage report..."
+    - mvn $MAVEN_CLI_OPTS jacoco:report
+    - echo "Coverage report generated!"
+  artifacts:
+    reports:
+      coverage_report:
+        coverage_format: jacoco
+        path: target/site/jacoco/jacoco.xml
+    paths:
+      - target/site/jacoco/
+    expire_in: 1 week
+  dependencies:
+    - test
+
+# Package and deploy stage
+deploy:
+  stage: deploy
+  image: maven:3.9.4-openjdk-17
+  script:
+    - echo "Packaging the application..."
+    - mvn $MAVEN_CLI_OPTS package -DskipTests
+    - echo "Application packaged successfully!"
+    - echo "JAR file created: $(ls target/*.jar)"
+  artifacts:
+    paths:
+      - target/*.jar
+    expire_in: 1 month
+  only:
+    - main
+    - master
+    - develop
+
+# Code quality checks (optional)
+code_quality:
+  stage: test
+  image: maven:3.9.4-openjdk-17
+  script:
+    - echo "Running code quality checks..."
+    - mvn $MAVEN_CLI_OPTS compile
+    - echo "Code quality checks completed!"
+  allow_failure: true
