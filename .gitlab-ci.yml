@@ -71,7 +71,8 @@ deploy:
     - echo "Packaging the application..."
     - mvn $MAVEN_CLI_OPTS package -DskipTests
     - echo "Application packaged successfully!"
-    - echo "JAR file created: $(ls target/*.jar)"
+    - echo "JAR file created:"
+    - ls target/*.jar
   artifacts:
     paths:
       - target/*.jar
