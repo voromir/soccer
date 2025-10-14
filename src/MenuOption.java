@@ -1,4 +1,3 @@
-// In a separate file, e.g., src/MenuOption.java
 import java.util.Scanner;
 import java.util.function.Consumer;
 
