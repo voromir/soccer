@@ -8,7 +8,6 @@ public class SoccerDatabase {
 
     public static List<Team> loadTeams() {
         List<Team> teams = new ArrayList<>();
-        Map<String, Integer> teamPoints = new HashMap<>();
 
         try (BufferedReader br = new BufferedReader(new FileReader(TEAMS_FILE))) {
             String line;
@@ -18,7 +17,6 @@ public class SoccerDatabase {
                     String teamName = parts[0].trim();
                     String coachName = parts[1].trim();
                     teams.add(new Team(teamName, coachName));
-                    teamPoints.put(teamName, 0);
                 }
             }
         } catch (IOException e) {
@@ -138,6 +136,44 @@ public class SoccerDatabase {
             System.out.println("Error parsing match goals: " + e.getMessage());
         }
         return matches;
+    }
+
+    public static Map<String, Integer> calculateTeamPoints() {
+        Map<String, Integer> teamPoints = new HashMap<>();
+        List<Match> matches = loadMatches();
+
+        List<Team> teams = loadTeams();
+        for (Team team : teams) {
+            teamPoints.put(team.teamName(), 0);
+        }
+
+        for (Match match : matches) {
+            String homeTeam = match.homeTeam();
+            String awayTeam = match.awayTeam();
+            int homeScore = match.homeScore();
+            int awayScore = match.awayScore();
+
+            if (homeScore > awayScore) {
+                teamPoints.put(homeTeam, teamPoints.getOrDefault(homeTeam, 0) + 3);
+            } else if (homeScore < awayScore) {
+                teamPoints.put(awayTeam, teamPoints.getOrDefault(awayTeam, 0) + 3);
+            } else {
+                teamPoints.put(homeTeam, teamPoints.getOrDefault(homeTeam, 0) + 1);
+                teamPoints.put(awayTeam, teamPoints.getOrDefault(awayTeam, 0) + 1);
+            }
+        }
+
+        return teamPoints;
+    }
+
+    public static List<Map.Entry<String, Integer>> getLeagueStandings() {
+        Map<String, Integer> teamPoints = calculateTeamPoints();
+        List<Map.Entry<String, Integer>> standings = new ArrayList<>(teamPoints.entrySet());
+
+        // Sort by points in descending order
+        standings.sort((a, b) -> b.getValue().compareTo(a.getValue()));
+
+        return standings;
     }
 
     private static void createTeamsFile() {

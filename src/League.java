@@ -1,4 +1,5 @@
 import java.util.List;
+import java.util.Map;
 import java.util.Scanner;
 import java.util.concurrent.TimeUnit;
 
@@ -141,16 +142,38 @@ public class League {
         List<Match> matches = SoccerDatabase.loadMatches();
         if (matches.isEmpty()) {
             System.out.println("No matches played yet.");
-        } else {
-            System.out.printf("%-18s %2s - %-2s %-18s %-12s\n", "Home Team", "H", "A", "Away Team", "Date");
-            System.out.println("---------------------------------------------------------------");
-            for (Match match : matches) {
-                System.out.printf("%-18s %2d - %-2d %-18s %-12s\n",
-                    match.homeTeam(), match.homeScore(), match.awayScore(), match.awayTeam(), match.date());
+            return;
+        }
+
+        // Show recent matches
+        System.out.println("\nRecent Matches:");
+        System.out.printf("%-18s %2s - %-2s %-18s %-12s\n", "Home Team", "H", "A", "Away Team", "Date");
+        System.out.println("---------------------------------------------------------------");
+        for (Match match : matches) {
+            System.out.printf("%-18s %2d - %-2d %-18s %-12s\n",
+                match.homeTeam(), match.homeScore(), match.awayScore(), match.awayTeam(), match.date());
+        }
+
+        // Show league standings
+        System.out.println("\n=== League Standings ===");
+        List<Map.Entry<String, Integer>> standings = SoccerDatabase.getLeagueStandings();
+
+        if (!standings.isEmpty()) {
+            System.out.printf("%-4s %-20s %-6s\n", "Pos", "Team", "Points");
+            System.out.println("--------------------------------");
+            for (int i = 0; i < standings.size(); i++) {
+                Map.Entry<String, Integer> entry = standings.get(i);
+                String trophy = (i == 0) ? " 🏆" : "";
+                System.out.printf("%-4d %-20s %-6d%s\n",
+                    i + 1, entry.getKey(), entry.getValue(), trophy);
             }
-            System.out.println("---------------------------------------------------------------");
+
+            System.out.println("--------------------------------");
             System.out.println("Total matches played: " + matches.size());
-            System.out.println("The league champion is " + "\uD83C\uDFC6" + matches.get(0).homeTeam() + " \uD83C\uDFC6");
+
+            // Show the champion (team with highest points)
+            Map.Entry<String, Integer> champion = standings.get(0);
+            System.out.println("The league champion is 🏆 " + champion.getKey() + " 🏆 with " + champion.getValue() + " points!");
         }
     }
 
@@ -193,5 +216,4 @@ public class League {
         SoccerDatabase.saveTeams(teams);
         System.out.println("Team " + team.teamName() + " deleted.");
     }
-
 }
