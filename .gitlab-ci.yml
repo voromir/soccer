@@ -16,7 +16,7 @@ cache:
 # Build stage
 build:
   stage: build
-  image: maven:3.9.4-openjdk-17
+  image: maven:3.9-openjdk-17
   script:
     - echo "Building the soccer application..."
     - mvn $MAVEN_CLI_OPTS clean compile
@@ -29,7 +29,7 @@ build:
 # Unit tests stage
 test:
   stage: test
-  image: maven:3.9.4-openjdk-17
+  image: maven:3.9-openjdk-17
   script:
     - echo "Running unit tests..."
     - mvn $MAVEN_CLI_OPTS test
@@ -47,7 +47,7 @@ test:
 # Code coverage stage
 coverage:
   stage: coverage
-  image: maven:3.9.4-openjdk-17
+  image: maven:3.9-openjdk-17
   script:
     - echo "Generating code coverage report..."
     - mvn $MAVEN_CLI_OPTS jacoco:report
@@ -66,7 +66,7 @@ coverage:
 # Package and deploy stage
 deploy:
   stage: deploy
-  image: maven:3.9.4-openjdk-17
+  image: maven:3.9-openjdk-17
   script:
     - echo "Packaging the application..."
     - mvn $MAVEN_CLI_OPTS package -DskipTests
@@ -85,7 +85,7 @@ deploy:
 # Code quality checks (optional)
 code_quality:
   stage: test
-  image: maven:3.9.4-openjdk-17
+  image: maven:3.9-openjdk-17
   script:
     - echo "Running code quality checks..."
     - mvn $MAVEN_CLI_OPTS compile
